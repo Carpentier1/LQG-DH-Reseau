@@ -1,0 +1,46 @@
+Fichiers de donnees du probleme
+===============================
+
+1) Data_probleme_o-INI
+   -------------------
+Fichier de donnees  initial, proche d'un probleme de type
+energie. L'inconvenient avec ce jeu de donnees est que la
+commande h (en HD) n'intervient pas dans la dynamique, ce
+qui fait que les flux reseau optimaux sont deterministes.
+
+2) Data_probleme_o-REF
+   -------------------
+Fichier de donnees obtenu a partir du precedent en forcant
+la commande h a apparaitre dans la dynamique (matrices C_t
+non nulles).
+
+3) Data_probleme_o-NEW
+   -------------------
+Fichier de donnees obtenu a partir du precedent en tentant
+de rendre le probleme plus differentie ou le second (gros)
+sous-systeme a des couts de production plus faibles que le
+cout des autres sous-systemes, ce qui engendre des flux de
+reseau du sous-systeme 2 vers les autres.
+
+4) Data_probleme_o-BLK
+   -------------------
+Fichier de donnees  obtenu a partir du precedent avec deux
+classes de periodicite, avec inversion des couts entre les
+deux classes.
+
+5) Data_probleme_o-SNG
+   -------------------
+Fichier de donnees obtenu a partir du precedent comportant
+un unique bloc temporel, afin de verifier si les sauts sur
+l'etat a l'interface des blocs constates avec le ficher de
+donnees precedent sont normaux ou proviennent d'une erreur
+dans le code. Ces sauts sont etre normaux : on obtient les
+memes resultats que dans le cas precedent.
+
+6) Data_probleme_o-RND
+   -------------------
+Fichier de donnees avec des valeurs surtout aleatoires.
+
+7) Data_probleme_o-USE
+Fichier de donnees utilises dans les runs, qui est en fait
+Data_probleme_o-BLK avec des modifications cosmetiques.

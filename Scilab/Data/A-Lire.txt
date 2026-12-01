@@ -1,0 +1,7 @@
+Les donnees  du probleme que l'on utilise ici sont
+celles du fichier  "Problemes\Data_probleme_o-BLK"
+avec une legere modification  permettant de tester
+de grands  bruits, des couts finaux  grands et des
+couts reseau  grands, ainsi qu'une modification du
+parametre dto pour que le cout optimal du probleme
+deterministe soit precisement 100.00

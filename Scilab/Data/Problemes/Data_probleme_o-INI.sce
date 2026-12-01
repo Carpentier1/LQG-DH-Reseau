@@ -1,0 +1,183 @@
+// ----------------------------
+// Donnees du probleme original
+// ----------------------------
+
+// Horizon et blocs temporels
+// --------------------------
+
+// Horizon d'optimisation
+T = 72;
+// Nombre de blocs temporels
+D = 3;
+// Duree des blocs
+TD = [ 24 24 24 ];
+// Nombre de classes de periodicite
+Ncl = 1;
+// Affectation des blocs aux classes
+Acl = [ 1 1 1 ];
+// Duree des blocs par classe
+TC = zeros(1,Ncl);
+for icl=1:Ncl
+    Tcl = 0;
+    for d=1:D
+        if Acl(d)==icl then
+            if Tcl==0 then
+                Tcl = TD(d);
+            else
+                if Tcl~=TD(d) then
+                    disp('Data : durees de bloc incompatibles!');
+                    pause
+                end
+            end
+        end
+    end
+    TC(icl) = Tcl;
+end
+// Instants initial et final des blocs
+TDi = zeros(D,1);
+TDf = zeros(D,1);
+t = 0;
+for d=1:D
+    TDi(d) = t +1;
+    TDf(d) = t + TD(d);
+    t = t + TD(d);
+end
+
+// Dimensions du probleme et des sous-problemes
+// --------------------------------------------
+
+// Dimensions du probleme global
+//    - nx : taille de l'etat
+//    - nu : taille de la commande DH
+//    - nh : taille de la commande HD
+//    - nc : nombre de contraintes d'equilibre
+nx = 4;
+nu = 4;
+nh = 3;
+nc = 3;
+// Dimension des bruits
+//   - nwd : taille du bruit de dynamique
+//   - nwe : taille du bruit de demande
+nwd = nx;
+nwe = nc;
+nw = nwd + nwe;
+// Dimensions du reseau (arc, noeud) et matrice d'incidence
+//   - na : nombre d'arcs
+//   - nn : nombre de noeuds
+na = 3;
+nn = 3;
+// Dimensions des variables de commande reseau
+//   - nphi : taille de la commande de flux aux noeuds
+//   - nv   : taille de la commande de flux aux arcs
+nphi = nn;
+nv   = na;
+// Matrice d'incidence du reseau
+Z = zeros(na,nn);
+Z = [ -1 -1  0 ;  1  0 -1 ;  0  1  1 ];
+
+// Nombre et dimensions des sous-problemes
+// ---------------------------------------
+// Le nombre de sous-systemes est egal
+//    - au nombre de commandes HD
+//    - au nombre de contraintes d'equilibre
+//    - au nombre de noeud du reseau
+// soit :  NLQG = nh = nc = nn
+//
+
+// Nombre de sous-problemes
+NLQG = 3;
+// Taille des sous-problemes
+nxss = [ 1 2 1 ];
+nuss = [ 1 2 1 ];
+nwdss = [ 1 2 1 ];
+nwess = [ 1 1 1 ];
+nphiss = [ 1 1 1 ];
+// Affection des commandes DH par sous-probleme
+Y = [ 1 0 0 0 ; 0 1 1 0 ; 0 0 0 1 ];
+
+// Etat initial et cout final
+// --------------------------
+
+// Etat initial
+xini = [ 2.0 ; 4.0 ; 6.0 ; 8.0 ];
+// Cout final et facteur multiplicatif
+coefT = 10.0;
+MT = coefT * ...
+     [ 1.1  0.0  0.0  0.0 ; ...
+       0.0  1.2  0.0  0.0 ; ...
+       0.0  0.0  1.2  0.0 ; ...
+       0.0  0.0  0.0  1.3 ];
+mT = - MT * xini;
+dT = 0.5 * xini' * MT *xini;
+
+// Classes de periodicite
+// ----------------------
+
+classe_o = list();
+// Classe No. 1
+icl = 1;
+// Cout instantane
+coeft = 1.0;
+Mto = coeft * ...
+      [ 0.11  0.00  0.00  0.00 ; ...
+        0.00  0.12  0.00  0.00 ; ...
+        0.00  0.00  0.12  0.00 ; ...
+        0.00  0.00  0.00  0.13 ];
+Nto = coeft * ...
+      [ 0.11  0.00  0.00  0.00 ; ...
+        0.00  0.12  0.00  0.00 ; ...
+        0.00  0.00  0.12  0.00 ; ...
+        0.00  0.00  0.00  0.13 ];
+Qto = coeft * ...
+      [ 0.01  0.00  0.00 ; ...
+        0.00  0.02  0.00 ; ...
+        0.00  0.00  0.03 ];
+Rto = coeft * ...
+      [ 0.01  0.00  0.00 ; ...
+        0.00  0.02  0.00 ; ...
+        0.00  0.00  0.03 ];
+//
+mto = - Mto * (xini/2);
+mto = diag(mto) * ones(nx,TC(icl));
+nto = [ 1.1 ; 1.2 ; 1.2 ; 1.3 ];
+nto = diag(nto) * ones(nu,TC(icl));
+qto = [ 3.1 ; 3.2 ; 3.3 ];
+qto = diag(qto) * ones(nh,TC(icl));
+// - terme pour que le cout soit exactement egal a 2500
+dto = [ 0.27419873 ];
+dto = diag(dto) * ones(1,TC(icl));
+// Dynamique et bruit associe
+Ato = [ 1.0  0.0  0.0  0.0 ; ...
+        0.0  1.0  0.0  0.0 ; ...
+        0.0  0.0  1.0  0.0 ; ...
+        0.0  0.0  0.0  1.0 ];
+Bto = [ -1.0   0.0   0.0   0.0 ; ...
+         0.0  -1.0   0.0   0.0 ; ...
+         0.0   1.0  -1.0   0.0 ; ...
+         0.0   0.0   0.0  -1.0 ];
+Cto = [  0.0   0.0   0.0 ; ...
+         0.0   0.0   0.0 ; ...
+         0.0   0.0   0.0 ; ...
+         0.0   0.0   0.0 ];
+ctd = [ 1.0 ; 2.0 ; 3.0 ; 4.0 ];
+ctd = diag(ctd) * ones(nx,TC(icl));
+Moyd = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+Sigd = [ 0.05   0.0    0.0    0.0 ; ...
+         0.0    0.06   0.0    0.0 ; ...
+         0.0    0.0    0.06   0.0 ; ...
+         0.0    0.0    0.0    0.07];
+// Contrainte d'equilibre et bruit associe
+cte = [ 5.0 ; 6.0 ; 7.0 ];
+cte = diag(cte) * ones(nc,TC(icl));
+Moye = [ 0.0 ; 0.0 ; 0.0 ];
+Sige = [ 0.05   0.0    0.0 ; ...
+         0.0    0.06   0.0 ; ...
+         0.0    0.0    0.07 ];
+// Ensemble des donnees de la classe
+classe_o($+1) = list(Mto,Nto,Qto,Rto,mto,nto,qto,dto,Ato,Bto,Cto, ...
+                     ctd,Moyd,Sigd,cte,Moye,Sige);
+
+// Stockage des donnees du probleme global
+Data_global_o = list(nx,nu,nh,nc,nwd,nwe,nw,nphi,nv, ...
+                     xini,MT,mT,dT,classe_o);
+
