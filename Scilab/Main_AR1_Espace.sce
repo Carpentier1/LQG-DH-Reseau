@@ -74,7 +74,7 @@ end
 // Demarrage a froid (0) ou a chaud (1)
 wstart = 1;
 // Demarrage a chaud avec prix deterministe (0) ou AR1 (1)
-iniar1 = 0;
+iniar1 = 1;
 // Tolerance de convergence
 tol = 0.00001;
 // Composante du gradient prise en compte (1) ou pas(0)
@@ -116,7 +116,7 @@ else
         Om =  0.005 * ones(nn,nw);
     else
         // - nombre d'iterations
-        Niter = 1000;
+        Niter = 100;
         // - resultats du cas AR(1)
         load('Res/AR1-Lambda.res',"lambdaini","xi","Xiv","Om");
         Xi = diag(Xiv);
@@ -534,16 +534,23 @@ modar1 = modfast;
 costar1 = [ costDua ; costSimBel ; ...
              costSim ; costSim-p95Sim ; costSim+p95Sim ];
 // Fonctions de Bellman
+BquadNar1 = BquaNfrak;
+BlineNar1 = BlinNfrak;
+BconsNar1 = BconNfrak;
 Bquadar1 = Bquafrak;
 Blinear1 = Blinfrak;
 Bconsar1 = Bconfrak;
 // Feedbacks
+Feedvar1 = Feedv;
+feedvar1 = feedv;
 Feeduar1 = Feedu;
 feeduar1 = feedu;
 Feedphiar1 = Feedphi;
 feedphiar1 = feedphi;
 save('Res/AR1.res',"paramar1","modar1","costar1", ...
+                    "BquadNar1","BlineNar1","BconsNar1", ...
                     "Bquadar1","Blinear1","Bconsar1", ...
+                    "Feedvar1","feedvar1", ...
                     "Feeduar1","feeduar1","Feedphiar1","feedphiar1");
 
 // ---------------------------------------
@@ -557,6 +564,28 @@ if isfile('Res/Global.res') then
     if bruitglob==bruitar1 then
         // Ecart relatif avec le cout optimal du probleme
         //
+        // La theorie prevoit que la borne inferieure fournie
+        // par la recursion de Bellman et le cout  optimal du
+        // differe d'une quantite que l'on sait  calculer. On
+        // ici ce calcul.
+        GapOpt = 0.0; 
+        GapRes = 0.0; 
+        GapNod = 0.0; 
+        for d=1:D
+            // - donnees propres au bloc temporel
+            icl = Acl(d);
+            Data = classe(icl);
+            [Mt,Nt,Qt,mt,nt,qt,zt,dt, ...
+             At,Bt,Ct,Wt,ct,Moy,Sig] = Get_data_classe(Data);
+            for h=1:TD(d)
+                t = TDi(d) + h - 1;
+                WW = [ Wt ; Om];
+                GapOpt = GapOpt + (0.5*trace(Sig*Wt'*Bquadglob(t+1)*Wt));
+                GapRes = GapRes + (0.5*trace(Sig*Om'*BquadNar1(t+1)*Om));
+                GapNod = GapNod + (0.5*trace(Sig*WW'*Bquadar1(t+1)*WW));
+            end
+        end
+        Gap = GapRes + GapNod -  GapOpt;
         // Ce ratio represente le pourcentage d'incertitude
         // non explique par la methode de decomposition.
         costDet = costglob(1);
@@ -566,6 +595,7 @@ if isfile('Res/Global.res') then
         printf('\n - Bellman lower bound: %.3f',costDua);
         printf('\n - Optimal cost       : %.3f',costOpt);
         printf('\n - Observed gap       : %.3f',costDua-costOpt);
+        printf('\n - Theoretical gap    : %.3f',Gap);
         printf('\n - Relative ratio (%%) : %.2f\n',ratio*100);
     else
         disp('Noise incompatibility with global resolution');
