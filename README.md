@@ -2,7 +2,8 @@ Implementation of
 - **spatial decomposition with deterministic prices**, 
 - **spatial decomposition with stochastic AR(1) prices**,
 - **resource decomposition** and
-- **temporal block decomposition**,
+- **temporal block decomposition**
+
 for a **Linear Quadratic Gaussian** optimization problem (LQG) 
 with **Decision-Hazard**  information structure.
 The problem can be decomposed  into subproblems linked by **network constraints**,
