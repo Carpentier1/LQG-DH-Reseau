@@ -20,7 +20,7 @@ numwin = 0;
 //   0 :   10000 scenarios de Monte carlo
 //   1 :  100000 scenarios de Monte carlo
 //   2 : 1000000 scenarios de Monte carlo
-modfast = -1;
+modfast = 2;
 // Generateur aleatoire
 grand("setsd",123456789);
 // Fonctions utiles
@@ -232,12 +232,10 @@ if isfile('Res/Global.res') then
         costOpt = costglob(2);
         ratio = (costBel-costOpt) / (costOpt-costDet);
         printf('\n Gap on the Bellman values');
-        printf('\n - Bellman lower bound: %.3f',costBel);
-        printf('\n - Bellman simulation : %.3f',costSimBel);
-        printf('\n - Observed gap       : %.3f',costSimBel-costBel);
-        printf('\n - Theoretical gap    : %.3f\n',Gap);
-        printf('\n - Bellman lower bound: %.3f',costBel);
+        printf('\n - Bellman upper bound: %.3f',costBel);
         printf('\n - Optimal cost       : %.3f',costOpt);
+        printf('\n - Observed gap       : %.3f',costSimBel-costBel);
+        printf('\n - Theoretical gap    : %.3f',Gap);
         printf('\n - Relative ratio (%%) : %.2f\n',ratio*100);
         // Identite entre fonctions de Bellmans
         //

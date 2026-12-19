@@ -1,0 +1,16 @@
+Utilisation des programmes
+==========================
+
+L'ensemble des programmes ici presents dependent de donnees
+dont certaines peuvent etre modifiees en editant le fichier
+de nom "Parametres.sce". Une fois ces modifications faites,
+pour faire tourner un programme, il faut
+   - executer le programme "Main-Global.sce",
+        * d'abord dans le cas deterministe
+        * ensuite dans le cas voulu,
+   - executer ensuite le programme souhaite, qui utilise les
+     resultats precedents pour les comparaisons finales.
+
+Remarque : la decomposition avec les prix AR(1) peut etre faite
+           avec un demarrage a chaud,  qui depend des resultats
+           de la decomposition avec les prix deterministes.

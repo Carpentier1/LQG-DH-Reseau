@@ -19,7 +19,7 @@ numwin = 0;
 //   0 :   10000 scenarios de Monte carlo
 //   1 :  100000 scenarios de Monte carlo
 //   2 : 1000000 scenarios de Monte carlo
-modfast = -1;
+modfast = 2;
 // Generateur aleatoire
 grand("setsd",123456789);
 // Fonctions utiles

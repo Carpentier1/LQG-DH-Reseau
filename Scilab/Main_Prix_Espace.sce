@@ -23,7 +23,7 @@ numwin = 0;
 //   0 :   10000 scenarios de Monte carlo
 //   1 :  100000 scenarios de Monte carlo
 //   2 : 1000000 scenarios de Monte carlo
-modfast = -1;
+modfast = 2;
 // Generateur aleatoire
 grand("setsd",123456789);
 // Fonctions utiles
@@ -333,6 +333,11 @@ if isfile('Res/Global.res') then
         // ici ce calcul.
         Gap = 0.0; 
         for d=1:D
+        // - donnees propres au bloc temporel
+        icl = Acl(d);
+        Data = classe(icl);
+        [Mt,Nt,Qt,mt,nt,qt,zt,dt, ...
+         At,Bt,Ct,Wt,ct,Moy,Sig] = Get_data_classe(Data);
             for h=1:TD(d)
                 t = TDi(d) + h - 1;
                 Gap = Gap + ...

@@ -72,9 +72,9 @@ end
 // -------------------------------------------
 
 // Demarrage a froid (0) ou a chaud (1)
-wstart = 1;
+wstart = 0;
 // Demarrage a chaud avec prix deterministe (0) ou AR1 (1)
-iniar1 = 1;
+iniar1 = 0;
 // Tolerance de convergence
 tol = 0.00001;
 // Composante du gradient prise en compte (1) ou pas(0)
@@ -83,10 +83,10 @@ actxi = 1.0;
 actXi = 1.0;
 actOm = 1.0;
 // Longueur des pas
-pasli = 0.00001;
-pasxi = 0.00001;
+pasli = 0.0005;
+pasxi = 0.0005;
 pasXi = 0.00001;
-pasOm = 0.00001;
+pasOm = 0.0001;
 // Parametres
 if wstart==0 then
     // - nombre d'iterations
@@ -101,7 +101,7 @@ if wstart==0 then
 else
     if iniar1==0 then
         // - nombre d'iterations
-        Niter = 1000;
+        Niter = 100;
         // - resultats du cas deterministe
         load('Res/Prix-Lambda.res',"lambda");
         // - coefficients AR1 initiaux
@@ -111,9 +111,9 @@ else
             xi(:,t) = lambda(:,t+1);
         end
         xi(:,T) = zeros(nn,1);
-        Xiv = 0.001 * ones(nn,1);;
+        Xiv = 0.000 * ones(nn,1);
         Xi = diag(Xiv);
-        Om =  0.005 * ones(nn,nw);
+        Om =  0.000 * ones(nn,nw);
     else
         // - nombre d'iterations
         Niter = 100;
@@ -326,7 +326,7 @@ for iter=1:Niter
                     kappa(tau) = (Pxl'*Fl) + (Pll*Xi);
                     zeta(tau)  = (Pxl'*Fx);
                 else
-                    delta(tau) = ([zeta(tau) kappa(tau)]*Bgc) +  delta(tau);
+                    delta(tau) = ([zeta(tau) kappa(tau)]*Bgc) + delta(tau);
                     kappa(tau) = (zeta(tau)*Fl) + (kappa(tau)*Xi);
                     zeta(tau)  = (zeta(tau)*Fx);
                 end
