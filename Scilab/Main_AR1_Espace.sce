@@ -28,7 +28,7 @@ numwin = 0;
 //   0 :   10000 scenarios de Monte carlo
 //   1 :  100000 scenarios de Monte carlo
 //   2 : 1000000 scenarios de Monte carlo
-modfast = -1;
+modfast = 2;
 // Generateur aleatoire
 grand("setsd",123456789);
 // Fonctions utiles
@@ -72,9 +72,9 @@ end
 // -------------------------------------------
 
 // Demarrage a froid (0) ou a chaud (1)
-wstart = 0;
+wstart = 1;
 // Demarrage a chaud avec prix deterministe (0) ou AR1 (1)
-iniar1 = 0;
+iniar1 = 1;
 // Tolerance de convergence
 tol = 0.00001;
 // Composante du gradient prise en compte (1) ou pas(0)
@@ -83,14 +83,30 @@ actxi = 1.0;
 actXi = 1.0;
 actOm = 1.0;
 // Longueur des pas
-pasli = 0.0005;
-pasxi = 0.0005;
-pasXi = 0.00001;
-pasOm = 0.0001;
+if wstart==0 then
+    pasli = 0.0005;
+    pasxi = 0.0005;
+    pasXi = 0.00002;
+    pasOm = 0.00002;
+else
+    if iniar1==0 then
+        // Cette initialisation a chaud ne fournit pas de bons resultats...
+        pasli = 0.0005;
+        pasxi = 0.0005;
+        pasXi = 0.00002;
+        pasOm = 0.00002;
+    else
+        // Poursuite du demarrage a froid
+        pasli = 0.0005;
+        pasxi = 0.0005;
+        pasXi = 0.00002;
+        pasOm = 0.00002;
+    end
+end
 // Parametres
 if wstart==0 then
     // - nombre d'iterations
-    Niter = 1000;
+    Niter = 1500;
     // - coefficients AR1 initiaux
     lambdaini = ones(nn,1);
     xi = ones(nn,T);
@@ -101,7 +117,7 @@ if wstart==0 then
 else
     if iniar1==0 then
         // - nombre d'iterations
-        Niter = 100;
+        Niter = 500;
         // - resultats du cas deterministe
         load('Res/Prix-Lambda.res',"lambda");
         // - coefficients AR1 initiaux
@@ -116,7 +132,7 @@ else
         Om =  0.000 * ones(nn,nw);
     else
         // - nombre d'iterations
-        Niter = 100;
+        Niter = 1500;
         // - resultats du cas AR(1)
         load('Res/AR1-Lambda.res',"lambdaini","xi","Xiv","Om");
         Xi = diag(Xiv);
