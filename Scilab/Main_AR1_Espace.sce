@@ -72,9 +72,9 @@ end
 // -------------------------------------------
 
 // Demarrage a froid (0) ou a chaud (1)
-wstart = 1;
+wstart = 0;
 // Demarrage a chaud avec prix deterministe (0) ou AR1 (1)
-iniar1 = 1;
+iniar1 = 0;
 // Tolerance de convergence
 tol = 0.00001;
 // Composante du gradient prise en compte (1) ou pas(0)
